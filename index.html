@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appian ACD301 Lead Developer Exam Simulator</title>
+    <style>
+        :root { --primary: #004c97; --bg: #f8f9fa; --text: #333; --success: #28a745; --danger: #dc3545; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; display: flex; height: 100vh; color: var(--text); }
+        .sidebar { width: 350px; background: white; border-right: 1px solid #dee2e6; display: flex; flex-direction: column; box-shadow: 2px 0 10px rgba(0,0,0,0.05); }
+        .sidebar-header { background: var(--primary); color: white; padding: 25px; text-align: center; }
+        .nav-list { list-style: none; padding: 0; margin: 0; overflow-y: auto; flex-grow: 1; }
+        .nav-item { padding: 15px 20px; border-bottom: 1px solid #f1f1f1; cursor: pointer; transition: 0.2s; font-size: 0.9rem; border-left: 4px solid transparent; }
+        .nav-item:hover { background: #f8faff; color: var(--primary); }
+        .nav-item.active { background: #eef4ff; color: var(--primary); border-left-color: var(--primary); font-weight: bold; }
+        .main { flex-grow: 1; padding: 40px; overflow-y: auto; display: flex; justify-content: center; }
+        .content-width { max-width: 900px; width: 100%; }
+        .card { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 4px 25px rgba(0,0,0,0.08); display: none; }
+        .card.active { display: block; }
+        .q-num { color: var(--primary); text-transform: uppercase; font-weight: bold; font-size: 0.8rem; margin-bottom: 10px; display: block; }
+        .q-text { font-size: 1.15rem; font-weight: 600; margin-bottom: 25px; line-height: 1.6; }
+        .option { padding: 15px 20px; border: 2px solid #edf2f7; border-radius: 10px; cursor: pointer; transition: 0.2s; margin-bottom: 10px; display: flex; align-items: center; }
+        .option:hover { border-color: var(--primary); background: #fafdff; }
+        .option.correct { background: #e6fffa; border-color: var(--success); color: #236c45; font-weight: 600; }
+        .option.wrong { background: #fff5f5; border-color: var(--danger); color: #9b2c2c; }
+        .explanation-container { display: none; margin-top: 30px; padding: 25px; background: #fff9e6; border-radius: 10px; border-left: 6px solid #ffc107; line-height: 1.6; }
+        .exp-content { font-size: 0.95rem; color: #444; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-header"><h3>ACD301 Simulator</h3><small>15 Scenario-Based Questions</small></div>
+    <ul class="nav-list" id="navList"></ul>
+</div>
+
+<div class="main">
+    <div class="content-width" id="questionContainer"></div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "Production application shows high 'Java Work Queue Size' and slow unattended activities (timers/emails). CPU was already increased. Next recommendation?",
+            options: ["Add more engine replicas.", "Optimize slow-performing user interfaces.", "Add more application servers.", "Add execution and analytics shards."],
+            correct: 0,
+            exp: "Engine replicas handle background process execution. A high Java Work Queue confirms the engines are the bottleneck. Increasing CPU on app servers only helps the web tier (SAIL), not background engines."
+        },
+        {
+            q: "You are joining Case and Site tables for a grid. Users filter by Priority and Status. Which three columns should be indexed?",
+            options: ["site_id, status, priority", "name, modified_date, case_id", "case_id, modified_date, site_id", "status, name, case_id"],
+            correct: 0,
+            exp: "site_id is the JOIN key; status and priority are the FILTER keys. Indexing these prevents full table scans on large datasets."
+        },
+        {
+            q: "A table has 2 million rows over the current sync limit. What is the recommended strategy for a record type?",
+            options: ["Use a service-backed record or filter the source.", "Force sync all 2 million rows.", "Use a database view to bypass the limit.", "Increase environment RAM to force sync."],
+            correct: 0,
+            exp: "Appian Sync has hard limits. If data exceeds this, you must either filter the source to stay within limits or use service-backed records which query directly."
+        },
+        {
+            q: "Which design choice should be used to start utility processes and minimize load on execution engines?",
+            options: ["Use Start Process Smart Service.", "Start via a subprocess synchronously.", "Use Process Messaging.", "Trigger via a Web API."],
+            correct: 0,
+            exp: "Start Process is asynchronous and lightweight. Subprocesses (synchronous) keep the main process in memory, increasing load."
+        },
+        {
+            q: "A product owner is becoming irritated due to delayed tickets from lack of involvement. Which two meetings should you schedule?",
+            options: ["Risk management meeting and Sprint retrospective.", "Additional daily stand-up and Meeting with sponsor.", "Code review session and Daily stand-up.", "Sprint planning and Architecture review."],
+            correct: 0,
+            exp: "A risk management meeting handles ticket delays via escalation; a retrospective addresses team performance and stakeholder engagement issues."
+        },
+        {
+            q: "How can you guarantee component oddities/breaks don't happen again in a multi-team environment?",
+            options: ["Enforce peer review for any component deletion.", "Limit the admin group to one team.", "Designers only work in their own applications.", "Frequent environment refreshes."],
+            correct: 0,
+            exp: "Governance through peer reviews of deletions ensures that shared components aren't accidentally broken by another team's actions."
+        },
+        {
+            q: "Three authentication methods supported by Appian for legacy system integration?",
+            options: ["SAML, OAuth, Active Directory", "Biometrics, CAC, OAuth", "API Keys, Biometrics, SAML", "Active Directory, CAC, API Keys"],
+            correct: 0,
+            exp: "Appian supports standard enterprise methods like SAML for SSO, OAuth for modern APIs, and LDAP/Active Directory for user management."
+        },
+        {
+            q: "An integration used to send JSON returns a code the user needs. Considerations when building?",
+            options: ["Manually construct dictionary for request body; Follow body size limits.", "Build process to retrieve API response later; Multi-part POST.", "Always use SOAP; Encrypt every field.", "Wait for a batch process; Only use XML."],
+            correct: 0,
+            exp: "For system-to-system JSON calls, the lead dev must ensure the request body dictionary is valid and respects API size constraints."
+        },
+        {
+            q: "Which approach helps in scaling comprehensive Appian applications effectively?",
+            options: ["Decoupling processes and data.", "Increasing the number of process models.", "Consolidating all reports into one interface.", "Limiting API usage."],
+            correct: 0,
+            exp: "Decoupling reduces dependencies, allowing both the data tier and the process tier to scale independently without performance bottlenecks."
+        },
+        {
+            q: "An interface fails with a 'Memory Circuit Breaker' error. Primary cause?",
+            options: ["Too many local variables or excessive looping.", "Database query time-out.", "Internet connection speed.", "Incorrect security settings."],
+            correct: 0,
+            exp: "Circuit breakers trigger when SAIL evaluations exceed RAM limits, often caused by massive local variable arrays or looping over thousands of items."
+        },
+        {
+            q: "Which two primary considerations apply when creating a reusable UI object for record status?",
+            options: ["Rich Text Icon component; Handle null/default values.", "Constant for every icon; Hardcoded colors.", "Dynamic images from URL; XML parsing.", "JavaScript plugins; Inline CSS."],
+            correct: 0,
+            exp: "Reusable objects should use standard Appian Rich Text components for icons and handle missing data gracefully (e.g., displaying 'N/A')."
+        },
+        {
+            q: "To minimize load, how should you handle data if a REST API returns a '416 Undefined' during batch sync?",
+            options: ["Return an empty list.", "Return an error to stop sync.", "Return a record type constructor.", "Retry the sync 5 times."],
+            correct: 0,
+            exp: "Returning an empty list tells the sync engine that no more data exists, allowing it to finalize the sync without throwing an error."
+        },
+        {
+            q: "Best practice for managing multiple application teams in one environment?",
+            options: ["Create a 'Common Objects' application.", "Allow copy-pasting of components.", "Weekly code merge meetings.", "Use different naming conventions per team."],
+            correct: 0,
+            exp: "A 'Common' app provides a single source of truth for validated components, reducing technical debt and redundant code."
+        },
+        {
+            q: "Which Appian feature helps analyze event log data of an existing process?",
+            options: ["Process Mining.", "Health Check.", "Performance Logs.", "Design Guidance."],
+            correct: 0,
+            exp: "Process Mining specifically analyzes event logs to discover, monitor, and improve real-world process flows."
+        },
+        {
+            q: "A large retail organization wants to demonstrate value quickly. Best approach?",
+            options: ["Start with a manageable, high-visibility project.", "Rebuild the entire legacy ERP at once.", "Hire 50 junior developers.", "Limit project to one department's reporting."],
+            correct: 0,
+            exp: "A 'Quick Win' strategy builds stakeholder confidence and demonstrates platform value through rapid delivery of a meaningful process."
+        }
+    ];
+
+    const navList = document.getElementById('navList');
+    const container = document.getElementById('questionContainer');
+
+    questions.forEach((data, i) => {
+        // Sidebar item
+        const li = document.createElement('li');
+        li.className = `nav-item ${i === 0 ? 'active' : ''}`;
+        li.id = `nav${i}`;
+        li.innerHTML = `Scenario ${i + 1}`;
+        li.onclick = () => showQ(i);
+        navList.appendChild(li);
+
+        // Question card
+        const card = document.createElement('div');
+        card.className = `card ${i === 0 ? 'active' : ''}`;
+        card.id = `q${i}`;
+        card.innerHTML = `
+            <span class="q-num">Question ${i + 1}</span>
+            <div class="q-text">${data.q}</div>
+            <div class="options">
+                ${data.options.map((opt, idx) => `
+                    <div class="option" onclick="check(this, ${idx === data.correct}, ${i})">${opt}</div>
+                `).join('')}
+            </div>
+            <div id="exp${i}" class="explanation-container">
+                <div class="exp-content"><strong>Answer Breakdown:</strong><br>${data.exp}</div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+
+    function showQ(idx) {
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('q' + idx).classList.add('active');
+        document.getElementById('nav' + idx).classList.add('active');
+    }
+
+    function check(el, isCorrect, id) {
+        const siblings = el.parentElement.querySelectorAll('.option');
+        siblings.forEach(s => s.classList.remove('correct', 'wrong'));
+        if (isCorrect) el.classList.add('correct');
+        else el.classList.add('wrong');
+        document.getElementById('exp' + id).style.display = 'block';
+    }
+</script>
+</body>
+</html>
